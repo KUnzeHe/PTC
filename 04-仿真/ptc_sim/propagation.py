@@ -1,24 +1,9 @@
-"""Validate and expose the propagator of one constant-index temporal layer.
+"""Temporal-layer propagation and independent Maxwell ODE checks."""
 
-The analytical propagation matrix is checked against a direct numerical
-integration of the Maxwell first-order system.  This file intentionally keeps
-the single-layer problem independent of the later chiral-PTC constraint
-``tau / n = constant``.
-"""
-
-from pathlib import Path
-
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 from scipy.integrate import solve_ivp
 
-
-# Vacuum constants used by every propagation routine.
-C_0 = 299_792_458.0
-ETA_0 = 376.730_313_668
+from .constants import C_0, ETA_0
 
 
 def _validate_layer_parameters(k, n_j, tau_j, c_0, eta_0):
@@ -50,7 +35,6 @@ def theta_j(k, n_j, tau_j, c_0=C_0):
 def P_j(k, n_j, tau_j, c_0=C_0, eta_0=ETA_0):
     """Return the forward-time propagation matrix in the (D, B) basis."""
     _validate_layer_parameters(k, n_j, tau_j, c_0, eta_0)
-    # Phase accumulated across temporal layer j.
     theta = k * c_0 * tau_j / n_j
     cos_theta = np.cos(theta)
     sin_theta = np.sin(theta)
@@ -63,12 +47,13 @@ def P_j(k, n_j, tau_j, c_0=C_0, eta_0=ETA_0):
     )
 
 
+layer_propagator = P_j
+
+
 def next_layer(d_0, b_0, k, n_j, tau_j, c_0=C_0, eta_0=ETA_0):
     """Propagate one state through one constant-index temporal layer."""
     state_0 = np.asarray([d_0, b_0], dtype=complex)
-    return tuple(
-        P_j(k, n_j, tau_j, c_0, eta_0) @ state_0
-    )
+    return tuple(P_j(k, n_j, tau_j, c_0, eta_0) @ state_0)
 
 
 def multi_layer(d_0, b_0, layers, k, c_0=C_0, eta_0=ETA_0):
@@ -79,14 +64,52 @@ def multi_layer(d_0, b_0, layers, k, c_0=C_0, eta_0=ETA_0):
     return tuple(state)
 
 
+propagate_sequence = multi_layer
+
+
+def clean_ptc_dispersion(
+    n_1,
+    n_2,
+    t_bar,
+    normalized_k_max=5.2,
+    num_k=2001,
+):
+    """Calculate the clean two-layer PTC Floquet dispersion and k-gap."""
+    for name, value in {"n_1": n_1, "n_2": n_2, "t_bar": t_bar}.items():
+        if not np.isfinite(value) or value <= 0.0:
+            raise ValueError(f"{name} must be positive and finite.")
+    if not np.isfinite(normalized_k_max) or normalized_k_max <= 0.0:
+        raise ValueError("normalized_k_max must be positive and finite.")
+    if not isinstance(num_k, int) or num_k < 3:
+        raise ValueError("num_k must be an integer of at least 3.")
+
+    tau_1 = n_1 * t_bar
+    tau_2 = n_2 * t_bar
+    normalized_k_values = np.linspace(0.0, normalized_k_max, num_k)
+    k_values = normalized_k_values * np.pi / (2.0 * C_0 * t_bar)
+    cos_omega_t = np.empty(num_k)
+
+    for index, k in enumerate(k_values):
+        period_matrix = P_j(k, n_2, tau_2) @ P_j(k, n_1, tau_1)
+        cos_omega_t[index] = np.real(np.trace(period_matrix) / 2.0)
+
+    allowed_mask = np.abs(cos_omega_t) <= 1.0
+    k_gap_mask = ~allowed_mask
+    normalized_frequency = np.full(num_k, np.nan)
+    normalized_frequency[allowed_mask] = (
+        np.arccos(np.clip(cos_omega_t[allowed_mask], -1.0, 1.0))
+        / (2.0 * np.pi)
+    )
+    return (
+        normalized_k_values,
+        normalized_frequency,
+        cos_omega_t,
+        k_gap_mask,
+    )
+
+
 def maxwell_generator(k, n_j, c_0=C_0, eta_0=ETA_0):
-    """Return A in d(D, B)^T/dt = A(D, B)^T.
-
-    The identities mu_0 = eta_0/c and epsilon_0 = 1/(eta_0*c) give
-
-        dD/dt = -i*k*(c/eta_0)*B
-        dB/dt = -i*k*(eta_0*c/n_j**2)*D.
-    """
+    """Return A in d(D, B)^T/dt = A(D, B)^T."""
     _validate_layer_parameters(k, n_j, 0.0, c_0, eta_0)
     return -1j * k * np.array(
         [
@@ -108,7 +131,7 @@ def ode_trajectory(
     rtol=1e-11,
     atol=1e-13,
 ):
-    """Integrate the Maxwell ODE once and return states at all requested times."""
+    """Integrate the Maxwell ODE once and return requested states."""
     times = np.asarray(times, dtype=float)
     if times.ndim != 1 or times.size == 0:
         raise ValueError("times must be a non-empty one-dimensional array.")
@@ -123,7 +146,6 @@ def ode_trajectory(
     if times[-1] == 0.0:
         return np.repeat(state_0[:, None], times.size, axis=1)
 
-    # The generator is constant within one temporal layer.
     generator = maxwell_generator(k, n_j, c_0, eta_0)
     solution = solve_ivp(
         lambda _time, state: generator @ state,
@@ -179,10 +201,7 @@ def matrix_trajectory(
     """Evaluate the analytical propagation matrix at requested times."""
     state_0 = np.asarray([d_0, b_0], dtype=complex)
     return np.column_stack(
-        [
-            P_j(k, n_j, time, c_0, eta_0) @ state_0
-            for time in times
-        ]
+        [P_j(k, n_j, time, c_0, eta_0) @ state_0 for time in times]
     )
 
 
@@ -195,7 +214,7 @@ def normalized_states(states, n_j, eta_0=ETA_0):
 
 
 def state_relative_errors(matrix_states, ode_states, n_j, eta_0=ETA_0):
-    """Return a stable relative error for the complete normalized state."""
+    """Return a stable relative error for the normalized complete state."""
     matrix_normalized = normalized_states(matrix_states, n_j, eta_0)
     ode_normalized = normalized_states(ode_states, n_j, eta_0)
     differences = np.linalg.norm(matrix_normalized - ode_normalized, axis=0)
@@ -234,7 +253,7 @@ def compare_methods(
     return times, matrix_states, ode_states, relative_errors
 
 
-def regression_checks(
+def propagation_regression_checks(
     d_0,
     b_0,
     k,
@@ -246,7 +265,7 @@ def regression_checks(
 ):
     """Run algebraic, composition, and independent ODE checks."""
     if tau_j <= 0:
-        raise ValueError("regression_checks expects a positive tau_j.")
+        raise ValueError("regression checks expect a positive tau_j.")
 
     propagator = P_j(k, n_j, tau_j, c_0, eta_0)
     inverse_propagator = P_j(k, n_j, -tau_j, c_0, eta_0)
@@ -267,13 +286,11 @@ def regression_checks(
         eta_0,
         num_points,
     )
-
     metrics = {
         "determinant_error": float(abs(np.linalg.det(propagator) - 1.0)),
         "inverse_error": float(
             np.linalg.norm(
-                inverse_propagator @ propagator - np.eye(2),
-                ord="fro",
+                inverse_propagator @ propagator - np.eye(2), ord="fro"
             )
         ),
         "homogeneous_merge_error": float(
@@ -287,140 +304,5 @@ def regression_checks(
         "homogeneous_merge_error": 1e-12,
         "max_ode_relative_error": 1e-9,
     }
-    passed = {
-        name: metrics[name] <= tolerances[name] for name in metrics
-    }
+    passed = {name: metrics[name] <= tolerances[name] for name in metrics}
     return metrics, tolerances, passed
-
-
-def plot_results(
-    d_0,
-    b_0,
-    k,
-    n_j,
-    tau_j,
-    c_0=C_0,
-    eta_0=ETA_0,
-    num_points=200,
-    output_path=None,
-):
-    """Save matrix/ODE trajectory and state-error comparison."""
-    times, matrix_states, ode_states, relative_errors = compare_methods(
-        d_0,
-        b_0,
-        k,
-        n_j,
-        tau_j,
-        c_0,
-        eta_0,
-        num_points,
-    )
-    matrix_normalized = normalized_states(matrix_states, n_j, eta_0)
-    ode_normalized = normalized_states(ode_states, n_j, eta_0)
-
-    if output_path is None:
-        output_path = Path(__file__).with_name(
-            "propagation_matrix_validation.png"
-        )
-    else:
-        output_path = Path(output_path)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    normalized_time = times / tau_j if tau_j > 0 else times
-    figure, axes = plt.subplots(3, 1, figsize=(10, 9), sharex=True)
-
-    axes[0].plot(
-        normalized_time,
-        np.abs(matrix_normalized[0]),
-        label="|D|, matrix",
-    )
-    axes[0].plot(
-        normalized_time,
-        np.abs(ode_normalized[0]),
-        "--",
-        label="|D|, ODE",
-    )
-    axes[0].set_ylabel("|D|")
-    axes[0].set_title("Single temporal-layer propagation")
-    axes[0].legend()
-    axes[0].grid(alpha=0.25)
-
-    axes[1].plot(
-        normalized_time,
-        np.abs(matrix_normalized[1]),
-        label=r"$|nB/\eta_0|$, matrix",
-    )
-    axes[1].plot(
-        normalized_time,
-        np.abs(ode_normalized[1]),
-        "--",
-        label=r"$|nB/\eta_0|$, ODE",
-    )
-    axes[1].set_ylabel(r"$|nB/\eta_0|$")
-    axes[1].legend()
-    axes[1].grid(alpha=0.25)
-
-    # A machine-epsilon floor keeps the log plot readable at t=0, where the
-    # two methods use exactly the same initial state and the error is zero.
-    positive_errors = np.maximum(relative_errors, np.finfo(float).eps)
-    axes[2].semilogy(
-        normalized_time,
-        positive_errors,
-        color="tab:purple",
-        label="normalized-state relative error",
-    )
-    axes[2].set_xlabel(r"Normalized time $t/\tau_j$")
-    axes[2].set_ylabel("Relative error")
-    axes[2].legend()
-    axes[2].grid(alpha=0.25, which="both")
-
-    figure.tight_layout()
-    figure.savefig(output_path, dpi=180, bbox_inches="tight")
-    plt.close(figure)
-    return output_path
-
-
-def main():
-    """Run one visible example and fail if a regression check does not pass."""
-    wavelength = 500e-9
-    k = 2.0 * np.pi / wavelength
-    n_j = 1.5
-    tau_j = 1e-15
-
-    # Choose comparable normalized components: D and n*B/eta_0.
-    d_0 = 1.0 + 0.2j
-    b_0 = (ETA_0 / n_j) * (0.35 - 0.15j)
-
-    metrics, tolerances, passed = regression_checks(
-        d_0,
-        b_0,
-        k,
-        n_j,
-        tau_j,
-    )
-    output_path = plot_results(
-        d_0,
-        b_0,
-        k,
-        n_j,
-        tau_j,
-    )
-
-    print("Single-layer propagation-matrix validation")
-    for name, value in metrics.items():
-        status = "PASS" if passed[name] else "FAIL"
-        print(
-            f"  {status:4s}  {name}: {value:.3e} "
-            f"(tolerance {tolerances[name]:.1e})"
-        )
-    print(f"  Figure: {output_path}")
-
-    failed = [name for name, status in passed.items() if not status]
-    if failed:
-        raise SystemExit(
-            "Regression validation failed: " + ", ".join(failed)
-        )
-
-
-if __name__ == "__main__":
-    main()

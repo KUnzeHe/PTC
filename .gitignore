@@ -52,6 +52,8 @@ dist/
 04-仿真/output/
 04-仿真/outputs/
 04-仿真/logs/
+04-仿真/**/结果/raw/
+04-仿真/**/结果/tmp/
 05-结果/data/
 05-结果/raw/
 *.log

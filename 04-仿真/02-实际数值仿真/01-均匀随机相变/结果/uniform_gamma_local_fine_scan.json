@@ -1,0 +1,33 @@
+{
+  "data_format_version": 1,
+  "generated_at_utc": "2026-08-25T14:50:52.688161+00:00",
+  "configuration": {
+    "data_format_version": 1,
+    "n_1_0": 2.0,
+    "n_2_0": 2.1,
+    "t_bar": 1e-15,
+    "W_min": 0.47,
+    "W_max": 0.58,
+    "W_step": 0.0025,
+    "num_ratios_values": [
+      200,
+      400,
+      800,
+      1600
+    ],
+    "num_samples": 1000,
+    "base_seed": 20260814,
+    "num_bootstrap": 2000,
+    "bootstrap_seed": 2026082501
+  },
+  "configuration_file": "02-实际数值仿真/01-均匀随机相变/配置/uniform_gamma_local_fine_scan.json",
+  "configuration_sha256": "9d166d086efbb80cb5a6c6e660f0eaafb3bfd6d201dd591f6a3cd250ba1f0906",
+  "random_pattern_recipe": "SeedSequence([base_seed, N, sample_index])",
+  "random_pattern_reuse": "The same delta sequence is reused for all W at fixed N and sample_index.",
+  "gamma_definition": "mean(log(abs(v[:-1] / w))) after the exact Section 7 mapping",
+  "outputs": {
+    "figure": "uniform_gamma_local_fine_scan.png",
+    "data": "uniform_gamma_local_fine_scan.npz",
+    "summary": "uniform_gamma_local_fine_scan.csv"
+  }
+}
