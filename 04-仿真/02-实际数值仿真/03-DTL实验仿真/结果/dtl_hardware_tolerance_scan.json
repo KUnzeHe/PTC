@@ -1,0 +1,174 @@
+{
+  "source_parameters": {
+    "paper_DTL_cells": 64,
+    "L0_H_per_m": 2.2784e-07,
+    "C0_F_per_m": 9.13e-11,
+    "loaded_L_H": 3e-08,
+    "BSF_L_H": 1.5e-08,
+    "BSF_C_F": 1e-10,
+    "DC_block_C_F": 1e-06,
+    "source_resistance_ohm": 50.0,
+    "paper_modulation_frequency_Hz": 130000000.0,
+    "paper_bias_V": 0.6,
+    "paper_modulation_amplitude_V": 0.45
+  },
+  "finite_edge": {
+    "rise_times_ns": [
+      0.0,
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "compensated_right_slopes_130MHz": [
+      -0.17032945006820452,
+      -0.09505760678411539,
+      -0.03149514489380318,
+      0.03805473896365431,
+      0.0619420174657801
+    ],
+    "uncorrected_right_slopes_130MHz": [
+      -0.17032945006820452,
+      -0.013342715289547879,
+      0.07171725409646275,
+      0.01878566962056072,
+      0.018219421407235818
+    ],
+    "compensated_right_slopes_65MHz": [
+      -0.17032945006820452,
+      -0.11529077086789294,
+      -0.08449533874080083,
+      -0.03149514489380318,
+      0.03805473896365431
+    ],
+    "provisional_rise_time_target_ns": 0.25,
+    "required_small_signal_bandwidth_GHz": 1.4
+  },
+  "optical_time_error": {
+    "sigma_values": [
+      0.0,
+      0.0002,
+      0.0005,
+      0.001,
+      0.002,
+      0.005,
+      0.01
+    ],
+    "early_success_fraction": [
+      1.0,
+      1.0,
+      1.0,
+      0.98,
+      0.72,
+      0.31,
+      0.1
+    ],
+    "sustained_success_fraction": [
+      1.0,
+      1.0,
+      0.77,
+      0.38,
+      0.19,
+      0.05,
+      0.05
+    ],
+    "maximum_sigma_for_80pct_early_success": 0.001,
+    "maximum_sigma_for_80pct_sustained_success": 0.0002
+  },
+  "loss_surrogate": {
+    "definition": "uniform amplitude attenuation exponent per modulation period",
+    "maximum_operational_value_on_grid": 0.05,
+    "acceptance": "left slope >= 0.02 and right slope <= -0.02"
+  },
+  "node_skew": {
+    "model": "Gaussian phase-skew coherence envelope",
+    "harmonics": [
+      1.0,
+      3.0,
+      5.0,
+      11.0
+    ],
+    "rms_skew_ps_for_90pct_at_harmonic_5": 112.39771139494283,
+    "rms_skew_ps_for_90pct_at_harmonic_11": 51.089623207510776
+  },
+  "routes": [
+    {
+      "name": "preferred readout-optimized",
+      "W": 0.32,
+      "right_ratio": 1.01,
+      "left_ratio": 1.08,
+      "left_cells": 48,
+      "right_cells": 96,
+      "epsilon_min": 79.61432506887053,
+      "epsilon_max": 300.00000000000006,
+      "duration_us": 1.1205510907003446,
+      "xi_left": 12.993587212927691,
+      "xi_right": 22.693726626578044,
+      "assessment": "recommended after calibration gates",
+      "interface_weight": 0.7609497820256894,
+      "interface_ipr": 0.12132518372635057,
+      "near_zero_pair": [
+        -3.60557562232318e-05,
+        3.6055756223347525e-05
+      ],
+      "causal_peak_offset_periods": 4.145671641790966,
+      "causal_left_slope": 0.07437749613389365,
+      "causal_right_slope": -0.17032945006820452
+    },
+    {
+      "name": "same-parent high-rigor",
+      "W": 0.35,
+      "right_ratio": 1.0332090908268508,
+      "left_ratio": 1.0332090908268508,
+      "left_cells": 96,
+      "right_cells": 96,
+      "epsilon_min": 69.54732510288068,
+      "epsilon_max": 300.0,
+      "duration_us": 1.4769230769230768,
+      "xi_left": 30.609514175852535,
+      "xi_right": 30.609514175852535,
+      "assessment": "strongest claim, hardest index range",
+      "interface_weight": 0.7433645382752688,
+      "interface_ipr": 0.10015368108861374,
+      "near_zero_pair": [
+        5.340705857640245e-05,
+        -5.3407058576717796e-05
+      ],
+      "causal_peak_offset_periods": 4.2196000053174245,
+      "causal_left_slope": 0.0325758818018541,
+      "causal_right_slope": -0.1636701114120096
+    },
+    {
+      "name": "minimum hardware change",
+      "W": 0.18826230851010042,
+      "right_ratio": 1.001,
+      "left_ratio": 1.08,
+      "left_cells": 48,
+      "right_cells": 192,
+      "epsilon_min": 140.0,
+      "epsilon_max": 300.0,
+      "duration_us": 1.8607311728751008,
+      "xi_left": 12.993587212927691,
+      "xi_right": 58.673333611068166,
+      "assessment": "no range extension, precision/loss fragile",
+      "interface_weight": 0.555663570185125,
+      "interface_ipr": 0.028267074200059826,
+      "near_zero_pair": [
+        0.0005090832025753956,
+        -0.0005090832025754264
+      ],
+      "causal_peak_offset_periods": -0.4997501249376111,
+      "causal_left_slope": 0.07404446256911526,
+      "causal_right_slope": -0.02497349207309809
+    }
+  ],
+  "decision": {
+    "status": "conditional-go",
+    "blocking_data": [
+      "measured n_eff(V,f) or C(V) for the fabricated DTL",
+      "loss and S parameters versus bias and frequency",
+      "64-node modulation waveforms including rise, ripple, and skew",
+      "linear unsaturated observation window"
+    ]
+  }
+}

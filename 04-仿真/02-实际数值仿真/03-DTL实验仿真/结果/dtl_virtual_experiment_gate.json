@@ -1,0 +1,124 @@
+{
+  "model_scope": {
+    "description": "joint temporal-waveform surrogate, not a 64-cell circuit prediction",
+    "joint_budget": {
+      "phase_compensated_rise_time_ns": 0.25,
+      "state_index_error_sigma_fraction": 0.0002,
+      "state_optical_time_error_sigma_fraction": 0.0002,
+      "amplitude_loss_exponent_per_period": 0.02
+    },
+    "strict_discrimination_rule": {
+      "finite_sample_log_ratio": "< 0",
+      "maximum_peak_offset_periods": 10.0,
+      "minimum_interface_energy_fraction": 0.05,
+      "minimum_left_slope": 0.02,
+      "maximum_right_slope": -0.08
+    }
+  },
+  "seed_scan": {
+    "disorder_values": [
+      0.0,
+      0.1,
+      0.32
+    ],
+    "num_iid_seeds": 64,
+    "num_error_realizations_per_seed": 6,
+    "robust_seed_counts": [
+      0,
+      1,
+      29
+    ],
+    "robust_seed_fractions": [
+      0.0,
+      0.015625,
+      0.453125
+    ],
+    "recommended_iid_seeds": [
+      59,
+      63,
+      57,
+      29,
+      25
+    ]
+  },
+  "interface_shift": {
+    "seed": 59,
+    "left_cells": [
+      40,
+      48,
+      56
+    ],
+    "programmed_periods": [
+      41.40054843401606,
+      49.67173235039119,
+      57.936963793008196
+    ],
+    "peak_periods": [
+      46.06086028850293,
+      54.33238983537414,
+      62.59598155785728
+    ],
+    "peak_offsets": [
+      4.660311854486868,
+      4.660657484982951,
+      4.659017764849081
+    ],
+    "fit_slope": 0.9999217574463871,
+    "maximum_fit_residual_periods": 0.0006619387889088557
+  },
+  "frequency_edge_tradeoff": {
+    "sequence_ensemble": "conditioned-balanced seed 47 to isolate timing",
+    "acceptance": "left slope >= 0.02 and right slope <= -0.02",
+    "rise_times_ns": [
+      0.25,
+      0.35,
+      0.5
+    ],
+    "maximum_timing_pass_frequency_MHz": [
+      130.0,
+      115.0,
+      77.5
+    ],
+    "contiguous_feasible_bands_MHz_with_2us_window": [
+      [
+        [
+          75.0,
+          122.5
+        ],
+        [
+          127.5,
+          130.0
+        ]
+      ],
+      [
+        [
+          75.0,
+          92.5
+        ],
+        [
+          97.5,
+          100.0
+        ],
+        [
+          110.0,
+          110.0
+        ],
+        [
+          115.0,
+          115.0
+        ]
+      ],
+      [
+        [
+          77.5,
+          77.5
+        ]
+      ]
+    ],
+    "caveat": "timing-only scaling; frequency-dependent n_eff, loss and BSF response remain unmeasured"
+  },
+  "decision": {
+    "status": "conditional-go",
+    "next_gate": "populate and pass dtl_measurement_bundle_template.json"
+  }
+}

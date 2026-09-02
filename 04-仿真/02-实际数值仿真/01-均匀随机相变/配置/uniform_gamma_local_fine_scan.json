@@ -1,0 +1,14 @@
+{
+  "data_format_version": 1,
+  "n_1_0": 2.0,
+  "n_2_0": 2.1,
+  "t_bar": 1e-15,
+  "W_min": 0.47,
+  "W_max": 0.58,
+  "W_step": 0.0025,
+  "num_ratios_values": [200, 400, 800, 1600],
+  "num_samples": 1000,
+  "base_seed": 20260814,
+  "num_bootstrap": 2000,
+  "bootstrap_seed": 2026082501
+}

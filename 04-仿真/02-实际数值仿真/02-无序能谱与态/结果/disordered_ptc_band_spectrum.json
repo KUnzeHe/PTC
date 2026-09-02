@@ -1,0 +1,31 @@
+{
+  "generated_at_utc": "2026-08-29T17:05:19.694342+00:00",
+  "model": "uniform random external layers with tau_j/n_j=t_bar",
+  "clean_parent": {
+    "n_1_0": 2.0,
+    "n_2_0": 2.1,
+    "t_bar_s": 1e-15
+  },
+  "random_seed": 20260830,
+  "supercell_cells": 40,
+  "open_chain_cells": 101,
+  "open_chain_sample": {
+    "scan_base_seed": 20260814,
+    "sample_index": 9,
+    "recipe": "SeedSequence([scan_base_seed, open_chain_cells - 1, sample_index])",
+    "selection_note": "Existing N=100 scan sample; shown only as a representative spectrum, not ensemble evidence."
+  },
+  "representative_W": [
+    0.3,
+    0.71
+  ],
+  "interpretation": {
+    "panel_a": "true clean Bloch bands",
+    "panels_b_c": "primitive-momentum unfolded spectral weight of one periodically repeated random supercell",
+    "panel_d": "all finite open-chain mid-gap eigenstates colored by their total weight in the first and last 5% of cells; no Bloch assumption and no preselection by proximity to zero"
+  },
+  "outputs": {
+    "figure": "disordered_ptc_band_spectrum.png",
+    "data": "disordered_ptc_band_spectrum.npz"
+  }
+}

@@ -2,10 +2,14 @@
 
 Change the parameters below, then run:
 
-    python "04-仿真/clean_ptc_k_gap.py"
+    python "04-仿真/01-理论推导与数值验证/clean_ptc_k_gap.py"
 """
 
+import sys
 from pathlib import Path
+
+SIMULATION_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SIMULATION_DIR))
 
 import matplotlib
 
@@ -13,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from propagation_matrix import C_0, ETA_0, P_j
+import ptc_sim as sim
 
 
 # Model parameters from Yang et al. Figure 1(c).
@@ -23,43 +27,17 @@ t_bar = 1e-15  # tau_j / n_j, in seconds
 normalized_k_max = 5.2  # Upper bound of 2*k*c*t_bar/pi.
 num_k = 2001  # Number of k samples.
 
-output_path = Path(__file__).with_name("clean_ptc_k_gap.png")  # Saved figure.
+output_path = sim.result_path("theory_validation", "clean_ptc_k_gap.png")
 
 
 def calculate_dispersion():
-    """Calculate the Floquet dispersion from M(k) = P_2(k) @ P_1(k)."""
-    # The chiral constraint fixes each layer duration.
-    tau_1 = n_1 * t_bar
-    tau_2 = n_2 * t_bar
-
-    normalized_k_values = np.linspace(
-        0.0, normalized_k_max, num_k
-    )
-    k_values = normalized_k_values * np.pi / (2.0 * C_0 * t_bar)
-    cos_omega_t = np.empty(num_k)
-
-    # Propagate through layers 1 and 2 in chronological order.
-    for index, k in enumerate(k_values):
-        P_1 = P_j(k, n_1, tau_1, C_0, ETA_0)
-        P_2 = P_j(k, n_2, tau_2, C_0, ETA_0)
-        period_matrix = P_2 @ P_1
-        cos_omega_t[index] = np.real(np.trace(period_matrix) / 2.0)
-
-    # Real Floquet frequency exists only where |Tr(M)/2| <= 1.
-    allowed_mask = np.abs(cos_omega_t) <= 1.0
-    k_gap_mask = ~allowed_mask
-
-    normalized_frequency = np.full(num_k, np.nan)
-    normalized_frequency[allowed_mask] = (
-        np.arccos(np.clip(cos_omega_t[allowed_mask], -1.0, 1.0))
-        / (2.0 * np.pi)
-    )
-
-    return (
-        normalized_k_values,
-        normalized_frequency,
-        cos_omega_t,
-        k_gap_mask,
+    """Calculate the baseline using the shared simulation API."""
+    return sim.clean_ptc_dispersion(
+        n_1,
+        n_2,
+        t_bar,
+        normalized_k_max,
+        num_k,
     )
 
 

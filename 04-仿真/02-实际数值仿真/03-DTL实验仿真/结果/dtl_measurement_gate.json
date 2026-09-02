@@ -1,0 +1,79 @@
+{
+  "status": "blocked-incomplete-data",
+  "readout_window": "early",
+  "checks": [
+    {
+      "name": "measurement_status",
+      "status": "incomplete",
+      "value": "template",
+      "limit": "measured",
+      "message": "Mark the bundle as measured only after replacing template values."
+    },
+    {
+      "name": "sequence_profile",
+      "status": "pass",
+      "value": "compact_pilot_12_32",
+      "limit": "registered compact or long-storage profile",
+      "message": "The linear-window gate will use the selected sequence length."
+    },
+    {
+      "name": "modulation_frequency",
+      "status": "incomplete",
+      "value": null,
+      "limit": "> 0 Hz",
+      "message": "Provide the calibrated operating modulation frequency."
+    },
+    {
+      "name": "phase_compensated_edge",
+      "status": "incomplete",
+      "value": null,
+      "limit": "f_mod * t_r <= 0.0325",
+      "message": "Provide the measured 10-90% transition time."
+    },
+    {
+      "name": "residual_optical_time",
+      "status": "incomplete",
+      "value": null,
+      "limit": "<= 0.001",
+      "message": "Provide the residual after per-state phase compensation."
+    },
+    {
+      "name": "four_state_calibration",
+      "status": "incomplete",
+      "value": [
+        "right_binary_low",
+        "internal_fixed",
+        "left_clean",
+        "right_binary_high"
+      ],
+      "limit": "n_eff, impedance and attenuation for each state",
+      "message": "Complete the numerical calibration fields."
+    },
+    {
+      "name": "node_waveform_coherence",
+      "status": "incomplete",
+      "value": null,
+      "limit": "64 nodes, waveform file, measured skew and usable harmonic",
+      "message": "Provide the all-node waveform summary and raw waveform path."
+    },
+    {
+      "name": "s_parameters",
+      "status": "incomplete",
+      "value": null,
+      "limit": "non-empty measured data path",
+      "message": "Provide measured S-parameter data for all candidate biases."
+    },
+    {
+      "name": "linear_observation_window",
+      "status": "incomplete",
+      "value": null,
+      "limit": "frequency-scaled minimum window",
+      "message": "Provide the measured unsaturated linear observation window."
+    }
+  ],
+  "derived": {
+    "normalized_edge": null,
+    "node_coherence": null,
+    "required_linear_window_s": null
+  }
+}

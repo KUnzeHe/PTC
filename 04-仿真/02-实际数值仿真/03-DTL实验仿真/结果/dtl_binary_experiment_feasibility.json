@@ -1,0 +1,82 @@
+{
+  "paper_calibrated_range": {
+    "epsilon_min": 140.0,
+    "epsilon_max": 300.0,
+    "binary_W": 0.18826230851010042,
+    "same_parent_balanced_xi_cells": 110.84620079514283
+  },
+  "preferred_design": {
+    "W": 0.32,
+    "right_parent_ratio": 1.01,
+    "left_reference_ratio": 1.08,
+    "left_cells": 48,
+    "right_cells": 96,
+    "random_seed": 47,
+    "n_states": [
+      8.922685978385125,
+      12.991680224789059,
+      14.031014642772185,
+      17.320508075688775
+    ],
+    "epsilon_states": [
+      79.61432506887053,
+      168.7837550631751,
+      196.86937190568744,
+      300.00000000000006
+    ],
+    "plateau_durations_ns": [
+      2.6283964791427477,
+      3.8270187523918864,
+      4.133180252583238,
+      5.102181400688863
+    ],
+    "programmed_duration_us": 1.1205510907003446,
+    "gamma_left": 0.0769610411361284,
+    "gamma_right": -0.0440650412536845,
+    "xi_left_cells": 12.993587212927691,
+    "xi_right_cells": 22.693726626578044,
+    "near_zero_eigenvalues": [
+      -3.60557562232318e-05,
+      3.6055756223347525e-05
+    ],
+    "interface_weight": 0.7609497820256894,
+    "ipr": 0.12132518372635057,
+    "sequence_ensemble": "conditioned-balanced binary order",
+    "conditioned_balanced_seed_pass_fraction": 0.71875,
+    "iid_seed_pass_fraction": 0.59375
+  },
+  "timing_surrogate": {
+    "sigma_values": [
+      0.0,
+      0.0025,
+      0.005,
+      0.01,
+      0.02,
+      0.03,
+      0.05
+    ],
+    "median_interface_weight": [
+      0.7609497820256861,
+      0.7609008690564233,
+      0.760753816460114,
+      0.760160902751334,
+      0.7576850587674585,
+      0.751747280842706,
+      0.7297127219462072
+    ],
+    "median_relative_chiral_error": [
+      1.477493814427667e-16,
+      0.007907976808938648,
+      0.015815545321056307,
+      0.03162782503341547,
+      0.06322954968501666,
+      0.09477920393684516,
+      0.15761984612960556
+    ]
+  },
+  "limitations": [
+    "No measured voltage-to-index calibration outside the paper range.",
+    "Finite ramp, driver/filter transfer function, loss, and dispersion are not yet modeled.",
+    "The timing scan is a recurrence-level tolerance surrogate, not a circuit simulation."
+  ]
+}

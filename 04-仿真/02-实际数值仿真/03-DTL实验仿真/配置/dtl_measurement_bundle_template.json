@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "device_id": "REPLACE_WITH_DEVICE_ID",
+    "data_status": "template",
+    "notes": "Replace null values with measured data; do not enter simulated values as measurements."
+  },
+  "operating_point": {
+    "sequence_profile": "compact_pilot_12_32",
+    "modulation_frequency_Hz": null,
+    "probe_frequency_Hz": null,
+    "rise_time_s": null,
+    "rms_residual_optical_time_fraction": null,
+    "usable_harmonic": 5
+  },
+  "state_calibration": [
+    {
+      "label": "right_binary_low",
+      "target_n_eff": 8.922,
+      "bias_V": null,
+      "measured_n_eff": null,
+      "z_eff_ohm": null,
+      "attenuation_np_per_m": null
+    },
+    {
+      "label": "internal_fixed",
+      "target_n_eff": 12.991,
+      "bias_V": null,
+      "measured_n_eff": null,
+      "z_eff_ohm": null,
+      "attenuation_np_per_m": null
+    },
+    {
+      "label": "left_clean",
+      "target_n_eff": 15.590,
+      "bias_V": null,
+      "measured_n_eff": null,
+      "z_eff_ohm": null,
+      "attenuation_np_per_m": null
+    },
+    {
+      "label": "right_binary_high",
+      "target_n_eff": 17.321,
+      "bias_V": null,
+      "measured_n_eff": null,
+      "z_eff_ohm": null,
+      "attenuation_np_per_m": null
+    }
+  ],
+  "node_waveforms": {
+    "node_count": 64,
+    "waveform_file": null,
+    "rms_timing_skew_s": null,
+    "notes": "Raw data should include time, node ID and voltage for every node."
+  },
+  "s_parameters": {
+    "data_file": null,
+    "notes": "Provide bias- and frequency-dependent complex S-parameter data."
+  },
+  "linear_window": {
+    "duration_s": null,
+    "input_power_min_dBm": null,
+    "input_power_max_dBm": null,
+    "compression_or_saturation_observed": null
+  }
+}
